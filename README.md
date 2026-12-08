@@ -1,39 +1,26 @@
-# TikTokVibe
+# Vibe
 
-TikTokVibe is an independent short-video social app prototype. It is not affiliated with TikTok and does not include TikTok's proprietary code.
+Vibe is an independent short-video app prototype with a TikTok-inspired interaction pattern and its own branding. It is not affiliated with TikTok and does not use TikTok's proprietary code.
 
-## Languages and responsibilities
+## Current Android prototype
 
-- **Java** — Android application shell and mobile UI.
-- **C#** — Windows companion application.
-- **C++** — portable native media/core utilities.
-- **Python** — backend API prototype and Firebase Admin integration point.
+- Native Android app written in Java.
+- Light lavender interface and custom Vibe launcher icon.
+- For You / Vibe Feed switch.
+- Local demo like counter saved with Android SharedPreferences.
+- No Firebase and no cloud account required.
 
-The four languages are not four copies of the same app: each has a defined platform or service responsibility.
+## Important limitations
 
-## Planned product features
+This build is an offline UI prototype. Likes and settings are stored only on the current device. User registration, cross-device profiles, video upload/hosting, real feed ranking, comments, and messaging need a backend service; without one, those features cannot sync between users or devices.
 
-- Google and email/password sign-in, nickname and unique @username.
-- Classic-style feed and Vibe Feed, video publishing, profiles, likes, comments, follows, search and chats.
-- Firebase Authentication, Firestore and Firebase Storage.
-- Theme editor with presets and custom colors; per-chat wallpapers.
-- Relative post timestamps, region preference, Russian and English UI.
-- DevVibe, admin, tester and HELP badges.
-- Server-validated admin tools, reports, warnings, announcements and audit log.
+## Repository languages
 
-## Repository layout
+- Java — Android app.
+- C# — Windows companion prototype.
+- C++ — native utility library.
+- Python — optional API prototype (not required to run the Android app).
 
-- `android/` — Java Android starter.
-- `windows/` — C# Windows companion starter.
-- `native/` — C++ core library.
-- `backend/` — Python API starter.
-- `firebase/` — Firestore rules template.
-- `.github/workflows/` — separate build and test workflows.
+## Build
 
-## Local development
-
-See each folder's README. Firebase credentials are intentionally not committed. Configure Firebase project files and secrets locally or in GitHub Actions secrets before enabling real authentication, uploads or messaging.
-
-## Status
-
-This commit creates a multi-language foundation, not a finished production social network. Real user accounts, video hosting, moderation, privacy controls, and security rules require Firebase project configuration and deployment.
+Open the Android project in Android Studio or run `gradle -p android assembleDebug`. The debug APK is produced at `android/app/build/outputs/apk/debug/app-debug.apk`.
