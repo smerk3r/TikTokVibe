@@ -11,18 +11,29 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.content.SharedPreferences;
 
 public class MainActivity extends Activity {
-    private final int bg = Color.rgb(10, 10, 14);
-    private final int panel = Color.rgb(24, 24, 31);
-    private final int accent = Color.rgb(177, 92, 255);
+    private static final int BG = Color.rgb(246, 239, 255);
+    private static final int PANEL = Color.WHITE;
+    private static final int ACCENT = Color.rgb(137, 82, 222);
+    private static final int TEXT = Color.rgb(45, 28, 67);
+    private static final int MUTED = Color.rgb(119, 101, 139);
     private LinearLayout root, body;
     private boolean vibeFeed = false;
+    private boolean liked = false;
+    private int likes = 128;
+    private long openedAt;
+    private SharedPreferences prefs;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        getWindow().setStatusBarColor(bg);
-        getWindow().setNavigationBarColor(bg);
+        prefs = getSharedPreferences("tiktokvibe_local", MODE_PRIVATE);
+        liked = prefs.getBoolean("liked", false);
+        likes = prefs.getInt("likes", 128);
+        getWindow().setStatusBarColor(BG);
+        getWindow().setNavigationBarColor(BG);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
         showHome();
     }
 
@@ -47,23 +58,23 @@ public class MainActivity extends Activity {
         b.setText(text);
         b.setTextColor(Color.WHITE);
         b.setAllCaps(false);
-        b.setBackground(shape(accent, 24));
+        b.setTextSize(13);
+        b.setBackground(shape(ACCENT, 24));
         b.setOnClickListener(v -> action.run());
         return b;
     }
 
-    private void base(String title) {
+    private void base(String subtitle) {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(18, 12, 18, 8);
-        root.setBackgroundColor(bg);
-        TextView brand = label("TikTokVibe", 25, Color.WHITE, true);
+        root.setPadding(16, 14, 16, 6);
+        root.setBackgroundColor(BG);
+        TextView brand = label("Vibe", 28, TEXT, true);
         root.addView(brand);
-        TextView heading = label(title, 14, Color.LTGRAY, false);
-        root.addView(heading);
+        root.addView(label(subtitle, 13, MUTED, false));
         body = new LinearLayout(this);
         body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(0, 16, 0, 8);
+        body.setPadding(0, 14, 0, 8);
         root.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
         addNavigation();
@@ -72,68 +83,80 @@ public class MainActivity extends Activity {
     private void addNavigation() {
         LinearLayout nav = new LinearLayout(this);
         nav.setGravity(Gravity.CENTER);
-        nav.setPadding(0, 8, 0, 4);
-        String[] names = {"Главная", "Поиск", "+", "Входящие", "Профиль"};
+        nav.setPadding(0, 5, 0, 4);
+        nav.setBackground(shape(Color.WHITE, 22));
+        String[] names = {"⌂\nГлавная", "⌕\nПоиск", "+", "♡\nВходящие", "◉\nПрофиль"};
         Runnable[] actions = {
             this::showHome,
-            () -> simplePage("Поиск", "Поиск пользователей и видео появится после подключения сервера."),
-            () -> Toast.makeText(this, "Публикация станет доступна после настройки загрузки видео.", Toast.LENGTH_SHORT).show(),
-            () -> simplePage("Входящие", "Здесь будут чаты и уведомления."),
-            () -> simplePage("Профиль", "Профиль, подписки, публикации и значки Vibe.")
+            () -> simplePage("Поиск", "Поиск пока работает как локальный макет."),
+            () -> Toast.makeText(this, "Публикация видео появится в следующем обновлении.", Toast.LENGTH_SHORT).show(),
+            () -> simplePage("Входящие", "Локальный прототип чатов. Сообщения между устройствами пока не синхронизируются."),
+            () -> simplePage("Профиль", "Твой профиль Vibe\n\nАккаунт пока хранится только на этом устройстве.")
         };
         for (int i = 0; i < names.length; i++) {
             final int index = i;
-            TextView item = label(names[i], 12, i == 2 ? accent : Color.WHITE, true);
+            TextView item = label(names[i], 11, i == 2 ? ACCENT : TEXT, true);
             item.setGravity(Gravity.CENTER);
-            nav.addView(item, new LinearLayout.LayoutParams(0, 48, 1));
+            nav.addView(item, new LinearLayout.LayoutParams(0, 52, 1));
             item.setOnClickListener(v -> actions[index].run());
         }
-        root.addView(nav);
+        LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(-1, 56);
+        np.topMargin = 6;
+        root.addView(nav, np);
     }
 
     private void showHome() {
-        base("Короткие видео • Для вас");
+        base("Короткие видео");
         LinearLayout switcher = new LinearLayout(this);
         switcher.setOrientation(LinearLayout.HORIZONTAL);
-        Button classic = button("TikTok Feed", () -> { vibeFeed = false; showHome(); });
+        Button classic = button("Для вас", () -> { vibeFeed = false; showHome(); });
         Button vibe = button("Vibe Feed", () -> { vibeFeed = true; showHome(); });
-        switcher.addView(classic, new LinearLayout.LayoutParams(0, 48, 1));
-        switcher.addView(vibe, new LinearLayout.LayoutParams(0, 48, 1));
+        switcher.addView(classic, new LinearLayout.LayoutParams(0, 46, 1));
+        switcher.addView(vibe, new LinearLayout.LayoutParams(0, 46, 1));
         body.addView(switcher);
 
         LinearLayout video = new LinearLayout(this);
         video.setOrientation(LinearLayout.VERTICAL);
         video.setGravity(Gravity.CENTER);
         video.setPadding(20, 20, 20, 20);
-        video.setBackground(shape(panel, 22));
+        GradientDrawable videoBg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(220, 196, 255), Color.rgb(184, 145, 245), Color.rgb(238, 216, 255)});
+        videoBg.setCornerRadius(26);
+        video.setBackground(videoBg);
         LinearLayout.LayoutParams vp = new LinearLayout.LayoutParams(-1, 0, 1);
-        vp.setMargins(0, 14, 0, 10);
+        vp.setMargins(0, 12, 0, 10);
         body.addView(video, vp);
 
-        TextView play = label("▶", 54, Color.WHITE, true);
+        TextView play = label("▶", 58, Color.WHITE, true);
         play.setGravity(Gravity.CENTER);
         video.addView(play);
-        TextView hint = label(vibeFeed ? "Добро пожаловать в Vibe Feed" : "Твоя лента видео", 19, Color.WHITE, true);
+        TextView hint = label(vibeFeed ? "Добро пожаловать в Vibe Feed" : "Твоя лента видео", 19, TEXT, true);
         hint.setGravity(Gravity.CENTER);
         video.addView(hint);
-        TextView note = label("Здесь появятся видео после подключения Firebase и загрузки контента.", 13, Color.LTGRAY, false);
+        TextView note = label("Здесь будет воспроизведение коротких видео", 13, TEXT, false);
         note.setGravity(Gravity.CENTER);
         video.addView(note);
 
-        TextView creator = label("@tiktokvibe  ✓ DevVibe", 15, Color.WHITE, true);
-        body.addView(creator);
-        TextView time = label("Публикации будут показывать точное время: «несколько секунд назад».", 12, Color.LTGRAY, false);
-        body.addView(time);
+        body.addView(label("@vibecreator   ✓ DevVibe", 15, TEXT, true));
+        body.addView(label("Демо-публикация • только на этом устройстве", 11, MUTED, false));
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.addView(button("♡ Лайк", () -> Toast.makeText(this, "Лайки подключим через Firebase.", Toast.LENGTH_SHORT).show()), new LinearLayout.LayoutParams(0, 48, 1));
-        actions.addView(button("Комментарии", () -> Toast.makeText(this, "Комментарии подключим через Firebase.", Toast.LENGTH_SHORT).show()), new LinearLayout.LayoutParams(0, 48, 1));
+        Button like = button((liked ? "♥ " : "♡ ") + likes, () -> {
+            liked = !liked;
+            likes += liked ? 1 : -1;
+            prefs.edit().putBoolean("liked", liked).putInt("likes", likes).apply();
+            showHome();
+        });
+        Button comments = button("Комментарии", () ->
+            Toast.makeText(this, "Комментарии добавим в следующей версии.", Toast.LENGTH_SHORT).show());
+        actions.addView(like, new LinearLayout.LayoutParams(0, 46, 1));
+        actions.addView(comments, new LinearLayout.LayoutParams(0, 46, 1));
         body.addView(actions);
     }
 
     private void simplePage(String title, String message) {
         base(title);
-        TextView text = label(message, 16, Color.WHITE, false);
+        TextView text = label(message, 16, TEXT, false);
         text.setGravity(Gravity.CENTER);
         body.addView(text, new LinearLayout.LayoutParams(-1, 0, 1));
     }
