@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 3.20)
+project(TikTokVibeCore LANGUAGES CXX)
+add_library(tiktokvibe_core STATIC src/core.cpp)
+target_include_directories(tiktokvibe_core PUBLIC include)
+target_compile_features(tiktokvibe_core PUBLIC cxx_std_20)
