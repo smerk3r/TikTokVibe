@@ -1,4 +1,4 @@
-name: Android build
+name: Android APK build
 on:
   push:
   pull_request:
@@ -14,4 +14,12 @@ jobs:
           java-version: '17'
       - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
-      - run: gradle -p android assembleDebug
+        with:
+          gradle-version: '8.9'
+      - name: Build debug APK
+        run: gradle -p android assembleDebug
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TikTokVibe-Android-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
